@@ -1,9 +1,6 @@
-import { ChatWindow } from '../components/ChatWindow';
+import { redirect } from 'next/navigation';
 
+// Landing page is the static Waybill design in public/waybill.html.
 export default function Home() {
-  return (
-    <main className="min-h-screen bg-[#171615]">
-      <ChatWindow />
-    </main>
-  );
+  redirect('/waybill.html');
 }

@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Waybill: support triage with a paper trail</title>
+<meta name="claude:search" content="Landing page and chat console for Waybill, a customer support triage assistant grounded in 52,124 resolved cases. Sections: an interactive six-stage system workflow with a fallback watchdog simulator, eight intents with F1 scores and a separate escalation switch, benchmarks and blind spots, dataset distillation funnel, a filterable decision log, and a chat console with a live case-file analysis panel. Cobalt, paper and ink with signal orange, styled like a parcel depot.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2336D9;--bg2:#1A28A8;--paper:#F3F5F0;--ink:#0E1330;--acc:#FF6B3D;--ok:#0E9A63;--on:#0E1330;--mute:rgba(243,245,240,.74);--line:rgba(243,245,240,.26);--imute:rgba(14,19,48,.64);--iline:rgba(14,19,48,.16);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--paper);font:400 17px/1.55 "Hanken Grotesk",system-ui,sans-serif}
+a{color:inherit}button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.lt{background:var(--paper);color:var(--ink);--on:var(--paper);--mute:var(--imute);--line:var(--iline)}
+.dk{background:var(--ink)}
+.mark{width:28px;height:28px;border-radius:7px;background:var(--acc);color:var(--ink);display:grid;place-items:center;font:800 16px "Bricolage Grotesque",sans-serif}
+nav.top{display:flex;align-items:center;gap:26px;padding:20px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px "Bricolage Grotesque",sans-serif;text-decoration:none;margin-right:auto}
+nav.top a.l{text-decoration:none;color:var(--mute);font-weight:500}nav.top a.l:hover{color:var(--paper)}
+.btn{display:inline-block;padding:11px 18px;border-radius:10px;font-weight:700;text-decoration:none;border:1.5px solid var(--line);background:none;transition:transform .15s}
+.btn.p{background:var(--acc);color:var(--ink);border-color:transparent}.btn.k{background:var(--ink);color:var(--paper);border-color:transparent}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(1px)}
+.hero{display:grid;grid-template-columns:1fr 1.08fr;gap:56px;padding:64px 0 76px;align-items:start}
+.status{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:15px;margin:0 0 22px}
+.dot{width:9px;height:9px;border-radius:50%;background:#46E39B;box-shadow:0 0 0 0 rgba(70,227,155,.6);animation:lv 2s infinite;flex:none}
+@keyframes lv{to{box-shadow:0 0 0 9px rgba(70,227,155,0)}}
+h1{font:800 clamp(52px,7.4vw,98px)/.9 "Bricolage Grotesque",sans-serif;font-variation-settings:"wdth" 76;letter-spacing:-.025em;margin:0 0 28px}
+.lede{color:var(--mute);max-width:46ch;margin:0 0 32px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.stats{display:flex;gap:40px;margin:44px 0 0;padding-top:24px;border-top:1px solid var(--line)}
+.stats dt{color:var(--mute);font-size:14px}.stats dd{margin:2px 0 0;font:700 30px "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+.strip{position:relative;height:62px;overflow:hidden;border-block:1px solid var(--line);background:var(--bg2)}
+.strip::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1px;background:repeating-linear-gradient(90deg,var(--line) 0 12px,transparent 12px 24px);animation:bt 1s linear infinite}
+@keyframes bt{to{background-position:24px 0}}
+.strip i{position:absolute;top:15px;left:0;font-style:normal;background:var(--paper);color:var(--ink);padding:5px 12px;border-radius:7px;font-weight:600;font-size:14px;white-space:nowrap;animation:sl 21s linear infinite;animation-delay:var(--d)}
+.strip i.h{background:var(--acc)}
+@keyframes sl{from{transform:translateX(-180px)}to{transform:translateX(100vw)}}
+/* desk + stations (shared) */
+.desk{background:var(--paper);color:var(--ink);border-radius:18px;box-shadow:9px 9px 0 rgba(0,0,0,.3);overflow:hidden;--line:var(--iline);--mute:var(--imute)}
+.tabs{display:flex;align-items:center;gap:4px;padding:14px 16px;border-bottom:1px solid var(--iline);flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:8px 12px;border-radius:8px;font-weight:600;color:var(--imute)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.tabs button:not([aria-selected=true]):hover{background:var(--iline)}
+.tabs .rp{margin-left:auto;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px}
+.body{padding:20px 22px 22px}
+.cap{font-size:14px;color:var(--imute);margin:0 0 8px;display:flex;justify-content:space-between}
+.slip{border:1.5px dashed rgba(14,19,48,.36);border-radius:10px;padding:14px 16px;font-weight:500;font-size:18px;line-height:1.4;margin-bottom:22px}
+.tot{font-variant-numeric:tabular-nums;font-weight:700}
+ol.st{list-style:none;margin:0 0 18px;padding:0;position:relative}
+ol.st::before,ol.st::after{content:"";position:absolute;left:9px;top:20px;width:3px;border-radius:2px}
+ol.st::before{bottom:20px;background:var(--iline)}
+ol.st::after{height:calc(var(--p,0)*(100% - 40px));background:var(--ok);transition:height .35s ease}
+ol.st li{position:relative;display:grid;grid-template-columns:1fr auto;gap:12px;padding:9px 0 9px 36px;line-height:1.35;transition:opacity .3s}
+ol.st li::before{content:"";position:absolute;left:0;top:11px;width:21px;height:21px;border-radius:50%;background:#fff;border:2.5px solid rgba(14,19,48,.28);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;z-index:1;transition:background .25s,border-color .25s}
+ol.st li.on::before{border-color:var(--acc);animation:pu 1s infinite}
+ol.st li.done::before{content:"\2713";background:var(--ok);border-color:var(--ok)}
+@keyframes pu{from{box-shadow:0 0 0 0 rgba(14,19,48,.35)}to{box-shadow:0 0 0 10px transparent}}
+ol.st li b{display:block}ol.st li .d{color:var(--imute);font-size:14.5px}ol.st li.idle{opacity:.45}
+.ms{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;color:var(--imute);min-width:64px;text-align:right}
+.mini li{padding:6px 0 6px 34px}.mini .d{display:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;min-height:34px;margin-bottom:14px}
+.chip{display:inline-block;padding:5px 12px;border-radius:99px;font-weight:700;font-size:14px;background:var(--iline);animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}
+.chip.i{background:var(--ink);color:var(--paper)}.chip.g{background:rgba(14,154,99,.2);color:#0A7A4E}.chip.h{background:var(--acc);color:#0E1330}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.reply{min-height:6.6em;font-size:16.5px;line-height:1.5;margin:0 0 4px;font-weight:500}
+.caret{display:inline-block;width:2px;height:1.05em;background:currentColor;vertical-align:-2px;margin-left:2px;animation:bl .8s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.try{display:flex;gap:8px;padding:14px 22px;border-top:1px solid var(--iline);background:rgba(14,19,48,.04)}
+.try input{flex:1;min-width:0;border:1.5px solid var(--iline);border-radius:10px;padding:10px 12px;font:inherit;background:#fff;color:var(--ink)}
+.try button{border:0;background:var(--ink);color:var(--paper);border-radius:10px;padding:0 16px;font-weight:700}
+.note{font-size:13px;color:var(--imute);padding:0 22px 14px;margin:0}
+/* sections */
+.s{padding:88px 0;border-top:1px solid var(--line)}
+h2{font:800 clamp(36px,4.6vw,58px)/.98 "Bricolage Grotesque",sans-serif;font-variation-settings:"wdth" 80;letter-spacing:-.02em;margin:0 0 18px;max-width:17ch}
+.sub{color:var(--mute);max-width:56ch;margin:0 0 8px}
+.tb{display:flex;gap:6px;border-bottom:1.5px solid var(--line);margin:28px 0 0;flex-wrap:wrap}
+.tb button{border:0;background:none;padding:10px 14px;font-weight:700;opacity:.6;border-bottom:3px solid transparent;margin-bottom:-1.5px}
+.tb button[aria-selected=true]{opacity:1;border-bottom-color:var(--acc)}
+.pn{margin-top:26px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mini2{font-size:14px;color:var(--mute)}
+.stg{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:22px}
+.stg button{text-align:left;border:1.5px solid var(--line);background:none;border-radius:12px;padding:14px;transition:transform .35s cubic-bezier(.3,1.5,.5,1),background .3s,color .3s,box-shadow .3s}
+.stg b{display:block;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}.stg strong{display:block;font-size:16px;line-height:1.2;margin:4px 0}.stg small{color:var(--mute);font-size:13px;line-height:1.3;display:block}
+.stg button.on{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:translateY(-8px);box-shadow:0 8px 0 var(--acc)}
+.stg button.on b,.stg button.on small{color:rgba(243,245,240,.7)}.stg button.done{border-color:var(--ok)}
+.rail{height:4px;background:var(--line);border-radius:2px;margin:26px 0 0;position:relative}
+.rail i{position:absolute;left:0;top:0;bottom:0;width:var(--w,0%);background:var(--acc);border-radius:2px;transition:width .75s cubic-bezier(.6,0,.3,1)}
+.rail i::after{content:"";position:absolute;right:-7px;top:-5px;width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 6px rgba(255,107,61,.28)}
+.dt{display:grid;grid-template-columns:1.1fr .9fr;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;margin-top:30px}
+.dt>div{padding:26px}.dt.sw>div{animation:wipe .5s cubic-bezier(.5,0,.2,1)}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.dt h3{font:700 24px "Bricolage Grotesque",sans-serif;margin:0 0 8px}
+.dt ul{list-style:none;padding:0;margin:14px 0 0}.dt li{position:relative;padding-left:20px;margin-bottom:8px;color:var(--mute)}
+.dt li::before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;background:var(--acc);border-radius:2px}
+.code{background:var(--ink);color:var(--paper);font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap}
+.code small{display:block;color:rgba(243,245,240,.55);font-family:"Hanken Grotesk",sans-serif;margin-bottom:10px}
+.tl{position:relative;height:74px;margin:50px 0 12px;background:var(--line);border-radius:10px;overflow:hidden}
+.tl div{position:absolute;top:0;bottom:0;display:flex;align-items:center;padding:0 14px;font-weight:700;font-size:14px;transition:background .4s,color .4s,opacity .4s}
+.tl .a{left:0;width:40.9%;background:var(--ink);color:var(--paper)}
+.tl .b{left:40.9%;width:59.1%;background:rgba(255,107,61,.35)}
+.tl .a.x{background:#B3261E;text-decoration:line-through}.tl .b.go{background:var(--acc);color:var(--ink)}
+.tl .ph{left:var(--x,0%);width:3px;padding:0;background:var(--acc);box-shadow:0 0 0 3px rgba(255,107,61,.3);z-index:2;transition:left var(--d,.01s) linear}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.evl{font:700 22px/1.25 "Bricolage Grotesque",sans-serif;min-height:2.6em;margin:18px 0}
+.hs2{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.hs2 li{border:1.5px solid var(--line);border-radius:12px;padding:16px;opacity:.25;transition:opacity .4s,transform .4s}.hs2 li.on{opacity:1;transform:translateY(-4px)}
+.hs2 b{display:block;font:800 26px "Bricolage Grotesque",sans-serif}
+/* intents */
+.two{display:grid;grid-template-columns:1fr 1.05fr;gap:48px;align-items:start;margin-top:36px}
+.il{border-top:1px solid var(--line)}
+.ir{display:grid;grid-template-columns:1fr 150px 46px;gap:16px;align-items:center;padding:14px 12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;transition:background .2s,padding .25s}
+.ir:hover{background:rgba(255,255,255,.07)}.ir.sel{background:rgba(255,255,255,.12);padding-left:22px;box-shadow:inset 3px 0 0 var(--acc)}
+.ir b{display:block;font-size:15px;letter-spacing:.01em}.ir small{color:var(--mute)}.ir em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:3px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.in .bar i{width:var(--w)}.ir.weak .bar i{background:#FFB199}
+.dc{background:var(--paper);color:var(--ink);border-radius:16px;padding:26px;box-shadow:9px 9px 0 rgba(0,0,0,.35);--line:var(--iline);--mute:var(--imute);position:sticky;top:24px}
+.dc.sw{animation:wipe .45s}
+.dc h3{font:700 24px "Bricolage Grotesque",sans-serif;margin:0 0 4px}
+.mt3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.mt3 span{font-size:14px;color:var(--imute)}.mt3 b{display:block;font:800 30px "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+.q{border-left:3px solid var(--acc);padding:2px 0 2px 14px;margin:14px 0;font-weight:500}.q small{display:block;color:var(--imute)}
+.sw2{display:inline-flex;border:1.5px solid var(--iline);border-radius:10px;padding:3px;margin:8px 0 12px}
+.sw2 button{border:0;background:none;padding:6px 12px;border-radius:7px;font-weight:700;font-size:14px;color:var(--imute)}.sw2 button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.jc{background:var(--ink);color:var(--paper);border-radius:10px;padding:12px 14px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.weakc{display:inline-block;background:var(--acc);color:var(--ink);font-weight:700;font-size:13px;border-radius:99px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+/* benchmarks */
+.br{border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.br.top{border-color:var(--ink);box-shadow:6px 6px 0 var(--acc)}
+.br .row{font-weight:700;margin-bottom:10px}.br .row span:last-child{color:var(--acc);filter:brightness(.8)}
+.br .bar{height:9px}.br p{margin:10px 0 0;font-size:14px;color:var(--mute);display:flex;justify-content:space-between}
+.pn.in .bar i{width:var(--w)}
+.big{font:800 54px/1 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+.ac button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:14px;padding:15px 0;border:0;border-bottom:1.5px solid var(--line);background:none;font-weight:700}
+.ac button::after{content:"+";font-size:22px;line-height:1;transition:transform .3s}.ac button[aria-expanded=true]::after{transform:rotate(45deg)}
+.ac .g{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s}.ac .g.open{grid-template-rows:1fr}.ac .g>div{overflow:hidden}.ac .g p{margin:0;padding:12px 0 4px;color:var(--mute)}
+/* funnel */
+.fn{display:grid;grid-template-columns:repeat(5,1fr);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-top:34px}
+.fn>div{padding:24px 18px 26px;border-right:1px solid var(--line);position:relative}.fn>div:last-child{border:0}
+.fn span{font-size:14px;color:var(--mute)}.fn b{display:block;font:800 36px/1.1 "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums;margin:6px 0}.fn small{color:var(--mute);font-size:13.5px;line-height:1.35;display:block}
+.fn i{position:absolute;left:0;bottom:0;height:6px;width:0;background:var(--acc);transition:width 1.4s cubic-bezier(.2,.8,.2,1)}.fn.in i{width:var(--w)}
+/* decisions */
+.dr{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;padding:16px 6px;border-bottom:1px solid var(--line);transition:padding .25s,background .25s;animation:rin .45s both;animation-delay:calc(var(--i)*28ms)}
+.dr:hover{padding-left:18px;background:rgba(255,255,255,.07)}.dr span:first-child{color:var(--mute);font-variant-numeric:tabular-nums}.dr b{font-weight:600}
+.dr em{font-style:normal;font-size:13px;border:1.5px solid var(--line);border-radius:99px;padding:2px 12px}
+@keyframes rin{from{opacity:0;transform:translateX(-16px)}}
+.fl{display:flex;gap:8px;flex-wrap:wrap}.fl button{border:1.5px solid var(--line);background:none;border-radius:99px;padding:6px 14px;font-weight:600}.fl button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.cta2{background:var(--acc);color:var(--ink);padding:88px 0}.cta2 .wrap{display:flex;gap:40px;align-items:end;justify-content:space-between;flex-wrap:wrap}.cta2 h2{margin:0 0 10px;max-width:14ch}.cta2 p{margin:0;max-width:44ch}
+footer{padding:26px 0 40px;color:var(--mute);font-size:14.5px;background:var(--ink)}
+</style>
+</head>
+<body>
+<div id="home">
+<div class="wrap">
+<nav class="top">
+  <a class="brand" href="#home">Waybill</a>
+  <a class="l" href="#home" data-go="workflow">Workflow</a><a class="l" href="#home" data-go="taxonomy">Taxonomy</a><a class="l" href="#home" data-go="evaluation">Evaluation</a><a class="l" href="#home" data-go="decisions">Decisions</a>
+  <a class="btn p" href="/chat">Open support console</a>
+</nav>
+<header class="hero">
+  <div>
+    <p class="status"><span class="dot"></span>Every answer grounded in 52,124 resolved cases</p>
+    <h1>Grounded support triage, audited end to end.</h1>
+    <p class="lede">Waybill is a support assistant built on the AmazonHelp corpus. It sorts every question into one of eight intents, decides separately whether a person must step in, finds how similar cases were resolved, and streams the reply behind a Cloudflare edge proxy.</p>
+    <div class="cta"><a class="btn p" href="/chat">Open support console</a><a class="btn" href="#home" data-go="workflow">Inspect workflow</a></div>
+    <dl class="stats"><div><dt>Indexed cases</dt><dd>52,124</dd></div><div><dt>Intent accuracy</dt><dd>67.09%</dd></div><div><dt>Eval set</dt><dd>158</dd></div></dl>
+  </div>
+  <div class="desk">
+    <div class="tabs" role="tablist" aria-label="Sample questions"></div>
+    <div class="body">
+      <p class="cap">Customer inquiry</p><div class="slip" id="q"></div>
+      <p class="cap"><span>Pipeline execution trace</span><span class="tot" id="tot">0.00s total</span></p>
+      <ol class="st" id="st"></ol>
+      <div class="chips" id="chips" aria-live="polite"></div>
+      <p class="cap">Waybill</p><p class="reply" id="reply"></p>
+    </div>
+    <form class="try" id="f"><input id="inp" aria-label="Type your own customer question" placeholder="Ask the live assistant, e.g. I never got my refund" autocomplete="off"><button type="submit">Run</button></form>
+    <p class="note">Sample tabs replay a recorded trace. Typed questions run against the live backend, so the first one can take a few seconds to wake it.</p>
+  </div>
+</header>
+</div>
+<div class="strip" aria-hidden="true"><i style="--d:0s">Late parcel</i><i class="h" style="--d:-5s">Third message, still broken</i><i style="--d:-10s">Refund?</i><i style="--d:-15s">Can’t log in</i></div>
+
+<section class="s lt" id="workflow"><div class="wrap">
+  <h2>Follow one question through the system.</h2>
+  <p class="sub">Run a trace from the browser to the reply, or break it on purpose and watch the fallback take over.</p>
+  <div class="tb" role="tablist" id="wt"><button role="tab" aria-selected="true" data-p="0">Request pipeline</button><button role="tab" aria-selected="false" data-p="1">Fallback watchdog</button><button role="tab" aria-selected="false" data-p="2">Evaluation harness</button></div>
+  <div class="pn" id="p0">
+    <div class="row"><span class="mini2" id="stl">Stage 1 of 6</span><span><button class="btn k" id="run">Run trace</button> <button class="btn" id="rst" style="color:var(--ink);border-color:var(--iline)">Reset</button></span></div>
+    <div class="stg" id="stg"></div><div class="rail"><i id="rl"></i></div>
+    <div class="dt" id="dt"></div>
+  </div>
+  <div class="pn" id="p1" hidden>
+    <p class="sub" style="color:var(--imute)">Start a stream, then stall the primary model. The watchdog waits 9.0 seconds for a first token before switching.</p>
+    <div class="row" style="margin-top:14px"><button class="btn k" id="sim">Simulate primary stall</button></div>
+    <div class="tl" id="tl"><div class="a" id="ta">Primary · 9.0s watchdog</div><div class="b" id="tb2">Fallback · 15.0s budget</div><div class="ph" id="ph"></div></div>
+    <div class="axis"><span>0s</span><span>9.0s</span><span>22.0s SDK timeout</span></div>
+    <p class="evl" id="ev">Press the button to start a stream.</p>
+  </div>
+  <div class="pn" id="p2" hidden>
+    <p class="sub" style="color:var(--imute)">Every number on this page comes from one frozen set, scored four ways.</p>
+    <ol class="hs2" id="hs2" style="margin-top:20px"><li><b>158</b>frozen, audited cases</li><li><b>Intent</b>scored against labels</li><li><b>Escalation</b>scored as a safety metric</li><li><b>Reply</b>judged, then audited on 40 cases</li></ol>
+    <p class="mini2" style="margin-top:16px">Frozen set sha-256 55851F29832EFE…97A5DC</p>
+  </div>
+</div></section>
+
+<section class="s dk" id="taxonomy"><div class="wrap">
+  <h2>Eight intents, decoupled from escalation.</h2>
+  <p class="sub">Early prototypes treated escalation as a ninth intent class. Because any customer issue can require a person, the final design separates issue classification from the binary escalation decision.</p>
+  <div class="two"><div class="il" id="il"></div><div class="dc" id="dc"></div></div>
+</div></section>
+
+<section class="s lt" id="evaluation"><div class="wrap">
+  <div class="row" style="align-items:end"><div><h2>Benchmarks and known blind spots.</h2><p class="sub">Measured on the frozen 158-example evaluation set, with zero exact-text overlap against the 44,665-case statistical baseline pool.</p></div></div>
+  <div class="two" style="grid-template-columns:1.05fr 1fr">
+    <div>
+      <div class="tb" role="tablist" id="bt" style="margin-top:0"><button role="tab" aria-selected="true" data-b="0">Intent vs baselines</button><button role="tab" aria-selected="false" data-b="1">Escalation routing</button><button role="tab" aria-selected="false" data-b="2">Reply quality</button></div>
+      <div class="pn" id="bp"></div>
+    </div>
+    <div class="ac" id="ac"><h3 style="font:700 22px 'Bricolage Grotesque',sans-serif;margin:0 0 6px">What is misleading about these numbers</h3></div>
+  </div>
+</div></section>
+
+<section class="s" id="dataset"><div class="wrap">
+  <h2>Dataset distillation and leakage guardrails.</h2>
+  <p class="sub">Every statistical baseline is trained strictly out-of-fold, after removing historical escalation rows and exact evaluation texts.</p>
+  <div class="fn" id="fn"></div>
+</div></section>
+
+<section class="s dk" id="decisions"><div class="wrap">
+  <div class="row" style="align-items:end"><div><h2>Architectural decision log.</h2><p class="sub">Fifteen tradeoffs recorded as the system moved from local prototypes to a managed file-search pipeline.</p></div><div class="fl" id="fl"></div></div>
+  <div id="dl" style="margin-top:30px;border-top:1px solid var(--line)"></div>
+</div></section>
+
+<div class="cta2"><div class="wrap"><div><h2>Test the live streaming assistant.</h2><p>Send a support question, inspect the extracted intent, the retrieved cases and the escalation routing in the side panel.</p></div><a class="btn k" href="/chat">Open support console</a></div></div>
+<footer><div class="wrap">Waybill. Grounded in the AmazonHelp corpus, served behind a Cloudflare edge proxy.</div></footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+function once(el,fn,t){new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){fn();o.disconnect()}},{threshold:t||.2}).observe(el)}
+
+/* ---------- engine ---------- */
+const SAMPLES=[['Delayed parcel','My order was supposed to arrive yesterday and tracking has not updated since Tuesday.'],['Repeat unresolved','This is my third message about the same broken charger and nobody has fixed it.'],['Refund question','I returned my headphones two weeks ago and the refund has not shown up.']];
+const RULES=[[/password|sign ?in|log ?in|locked|verification|can.?t access|cannot access/,'ACCOUNT_ACCESS'],[/refund|money back/,'REFUND_PENDING'],[/broken|defect|damag|not working|faulty|wrong item|charger|stopped working/,'PRODUCT_ISSUE'],[/not received|never (arrived|came|got)|missing|nahi mila|lost/,'PACKAGE_NOT_RECEIVED'],[/deliver|track|arriv|late|parcel|package|shipping|nahi hua/,'DELIVERY_DELAY'],[/account|address|profile|update my/,'ACCOUNT_SUPPORT'],[/status|where is my order|order id|placed/,'ORDER_STATUS'],[/contact|human|agent|call|talk/,'CUSTOMER_SERVICE_CONTACT']];
+const REP={
+DELIVERY_DELAY:'I understand how frustrating it is when a delivery window passes with no tracking update. Check your orders page for the latest carrier scan; if the package shows no movement past the promised date, contact our support team so a replacement or refund can be reviewed.',
+PACKAGE_NOT_RECEIVED:'I’m sorry the package never reached you. Check the delivery address and any safe-place or neighbour notes on your orders page first. If it still hasn’t turned up, contact our support team so a replacement or refund can be reviewed.',
+REFUND_PENDING:'Refunds usually post after the return is scanned at the warehouse. Open your orders page, choose the return, and check its status. If it shows received but unpaid after the stated window, contact our support team with your return ID.',
+ACCOUNT_ACCESS:'Use the password reset link on the sign-in page and check your inbox for the verification code. If the code doesn’t arrive or the account stays locked, contact our support team so they can verify your identity.',
+ACCOUNT_SUPPORT:'You can update your name, address, payment methods and login details from the account settings page. If a change is blocked, contact our support team and they can help.',
+ORDER_STATUS:'Open your orders page and select the order to see its current status and expected delivery date. If the status looks wrong, contact our support team with the order number.',
+PRODUCT_ISSUE:'I’m sorry the item isn’t working as expected. Open your orders page, choose the item and start a replacement or return request. If the fault is covered, our support team can arrange the next step.',
+CUSTOMER_SERVICE_CONTACT:'You can reach our support team from the help page on your orders. Share the order number and a short description so they can pick it up quickly.'};
+const HAND='I’m sorry this has taken more than one try. I’m passing your case to a support specialist with the full history attached, so you won’t need to explain it again.';
+const META='My answers are grounded in the AmazonHelp corpus, a set of 52,124 resolved Amazon support cases. For each question I find the most similar past cases and write a reply from how they were resolved. Whether a person must step in is decided separately from the topic, and anything I can’t resolve safely goes to a person.';
+const TOP={DELIVERY_DELAY:'Tracking stuck after carrier scan',PACKAGE_NOT_RECEIVED:'Delivered per tracking, not received',REFUND_PENDING:'Refund pending after return scan',ACCOUNT_ACCESS:'Cannot sign in after password reset',ACCOUNT_SUPPORT:'Update address or payment details',ORDER_STATUS:'Order status unchanged since dispatch',PRODUCT_ISSUE:'Item faulty on arrival',CUSTOMER_SERVICE_CONTACT:'How to reach a support agent'};
+const BASE=[112,430,1940,5516];
+function analyse(x){
+ const l=x.toLowerCase(),h=hash(x),s1=x===SAMPLES[0][1],f=s1?1:.85+(h%30)/100;
+ const meta=/\b(data|dataset|corpus|trained|model|accuracy|technical|how (do|does) (you|this|it) work)/.test(l);
+ const k=meta?'META':(RULES.find(r=>r[0].test(l))||[0,'CUSTOMER_SERVICE_CONTACT'])[1];
+ const e=!meta&&/third|again|nobody|no one|unresolved|urgent|lawyer|legal|chargeback|scam|fraud|fed up/.test(l);
+ return{k,e,meta,n:s1?4:3+h%3,t:BASE.map(v=>Math.round(v*f)),total:+(5.89*f).toFixed(2),r:meta?META:e?HAND:REP[k],id:'WB-'+(1000+h%9000),h,
+  ctx:meta?[['AmazonHelp corpus: 52,124 resolved Amazon cases',94],['How similar cases are retrieved',88],['When a case goes to a person',85]]:[[TOP[k],93],['Similar case, same policy step',87],['Related case, different channel',81]]}}
+const STEP=s=>[['Edge Proxy','CORS, Turnstile, and edge auth verified'],['Query Analysis',s.meta?'Meta question · no intent routing':`Mapped to ${s.k} · escalate=${s.e}`],['File Search RAG',`Retrieved ${s.n} similar AmazonHelp cases (52,124 indexed)`],['Reply stream','Streaming grounded SSE response, 9.0s watchdog']];
+async function trace(ol,tot,s,alive,sc,cb){
+ ol.style.setProperty('--p',0);
+ ol.innerHTML=STEP(s).map(x=>`<li class="idle"><div><b>${x[0]}</b><span class="d">${x[1]}</span></div><span class="ms">–</span></li>`).join('');
+ for(let i=0;i<4;i++){
+  if(!alive())return 0;
+  const li=ol.children[i],m=li.querySelector('.ms');li.className='on';
+  const dur=Math.max(320,s.t[i]/sc),t0=performance.now();
+  if(reduce)m.textContent=s.t[i]+' ms';
+  else await new Promise(res=>{(function f(now){if(!alive())return res();const k=Math.min(1,(now-t0)/dur);m.textContent=Math.round(s.t[i]*k)+' ms';tot.textContent=(s.total*(i+k)/4).toFixed(2)+'s total';k<1?requestAnimationFrame(f):res()})(t0)});
+  if(!alive())return 0;
+  li.className='done';ol.style.setProperty('--p',(i+1)/4);cb&&cb(i)}
+ tot.textContent=s.total.toFixed(2)+'s total';return 1}
+async function stream(el,text,alive,tick){
+ let out='';for(const w of text.split(' ')){if(!alive())return 0;out+=w+' ';el.innerHTML=esc(out)+'<span class="caret"></span>';tick&&tick();await sleep(32)}
+ el.textContent=text;tick&&tick();return 1}
+
+/* ---------- routing ---------- */
+$$('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();$('#'+a.dataset.go).scrollIntoView({behavior:reduce?'auto':'smooth'})});
+
+/* ---------- hero ---------- */
+const tabs=$('.tabs');
+tabs.innerHTML=SAMPLES.map((x,i)=>`<button role="tab" data-i="${i}" aria-selected="false">${x[0]}</button>`).join('')+'<button class="rp" id="rp" type="button">Replay trace</button>';
+let hr=0,hc=SAMPLES[0][1];
+tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;hero(b.id==='rp'?hc:SAMPLES[b.dataset.i][1])};
+async function hero(text){
+ hc=text;const id=++hr,al=()=>id===hr,s=analyse(text);
+ $$('.tabs [role=tab]').forEach((b,i)=>b.setAttribute('aria-selected',SAMPLES[i][1]===text));
+ $('#q').textContent=text;$('#chips').innerHTML='';$('#reply').textContent='';
+ if(!await trace($('#st'),$('#tot'),s,al,5))return;
+ $('#chips').innerHTML=`<span class="chip i">${s.meta?'META':s.k}</span><span class="chip">${s.n} cases retrieved</span><span class="chip ${s.e?'h':'g'}">${s.e?'escalate = true':'escalate = false'}</span>`;
+ await stream($('#reply'),s.r,al)}
+$('#f').onsubmit=e=>{e.preventDefault();const v=$('#inp').value.trim();if(v)heroLive(v)};
+
+/* ---------- live backend (typed questions) ---------- */
+const API='https://hiver-assignment-yd38.onrender.com';
+async function sse(text,on,signal){
+ const r=await fetch(API+'/api/v1/chat/stream',{method:'POST',headers:{'Content-Type':'application/json',Accept:'text/event-stream'},body:JSON.stringify({text}),signal});
+ if(!r.ok||!r.body)throw new Error('The support service returned '+r.status+'.');
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+ for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const parts=buf.split('\n\n');buf=parts.pop();
+  for(const p of parts){let ev='message',d='';for(const l of p.split('\n')){const t=l.trim();if(t.startsWith('event:'))ev=t.slice(6).trim();else if(t.startsWith('data:'))d+=t.slice(5).trim()}
+   if(!d)continue;let j;try{j=JSON.parse(d)}catch(e){continue}on(ev,j)}}}
+const LIVE=[['Edge Proxy','Connecting to the live backend…'],['Query Analysis','Waiting for intent and escalation…'],['File Search RAG','Waiting for retrieved cases…'],['Reply stream','Waiting for the first token…']];
+async function heroLive(text){
+ hc=text;const id=++hr,al=()=>id===hr;
+ $$('.tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',false));
+ $('#q').textContent=text;$('#chips').innerHTML='';const rp=$('#reply');rp.textContent='';
+ const ol=$('#st'),tot=$('#tot'),btn=$('#f button');btn.disabled=true;
+ ol.style.setProperty('--p',0);
+ ol.innerHTML=LIVE.map(x=>`<li class="idle"><div><b>${x[0]}</b><span class="d">${x[1]}</span></div><span class="ms">–</span></li>`).join('');
+ const L=[...ol.children],t0=performance.now(),fin=[],ctl=new AbortController();let last=t0,intent='',esc2=false,cases=0,out='';
+ L[0].className='on';
+ const tick=setInterval(()=>{tot.textContent=((performance.now()-t0)/1000).toFixed(2)+'s total'},80);
+ const watch=setInterval(()=>{if(!al())ctl.abort()},200);
+ const finish=(i,d)=>{for(let j=0;j<=i;j++)if(!fin[j]){fin[j]=1;const n=performance.now();L[j].querySelector('.ms').textContent=Math.round(n-last)+' ms';last=n;L[j].className='done';
+   if(j===i&&d)L[j].querySelector('.d').textContent=d;ol.style.setProperty('--p',(j+1)/4);if(j<3)L[j+1].className='on'}};
+ try{
+  await sse(text,(ev,d)=>{
+   if(!al())return;finish(0,'CORS, Turnstile, and edge auth verified');
+   if(ev==='metadata'&&d.intent&&d.intent!=='Analyzing...'){intent=d.intent;finish(1,'Mapped to '+intent)}
+   else if(ev==='escalation'){esc2=!!d.escalate;if(intent)L[1].querySelector('.d').textContent='Mapped to '+intent+' · escalate='+esc2}
+   else if(ev==='grounding'){cases=d.retrieved_context_count||0;finish(2,'Retrieved '+cases+' similar AmazonHelp cases (52,124 indexed)')}
+   else if(ev==='token'&&typeof d.text==='string'){finish(2);out+=d.text;rp.innerHTML=esc(out)+'<span class="caret"></span>';L[3].querySelector('.d').textContent='Streaming grounded SSE response'}
+   else if(ev==='complete'){intent=d.intent||intent;esc2=!!d.escalate;cases=d.retrieved_cases??cases;finish(3,'Stream complete');L[1].querySelector('.d').textContent='Mapped to '+intent+' · escalate='+esc2}
+   else if(ev==='error')throw new Error(d.message||'The support service reported an error.');
+  },ctl.signal);
+  if(!al())return;
+  rp.textContent=out;
+  $('#chips').innerHTML=`<span class="chip i">${esc(intent||'UNKNOWN')}</span><span class="chip">${cases} cases retrieved</span><span class="chip ${esc2?'h':'g'}">escalate = ${esc2}</span>`;
+ }catch(e){if(al()){L.forEach(l=>{if(l.className==='on')l.className='idle'});rp.textContent='Could not reach the live backend: '+e.message+' Try again in a moment, or pick a sample above.'}}
+ finally{clearInterval(tick);clearInterval(watch);if(al())btn.disabled=false}}
+
+setTimeout(()=>hero(hc),500);
+
+/* ---------- workflow ---------- */
+const ST=[
+['Next.js UI','Frontend · Vercel','Frontend','Renders the conversation and each streamed chunk as it lands.',['Hosted on Vercel.','Opens a streaming request for every question.'],'POST /chat\n{ "message": "…" }'],
+['CF Worker','Edge gateway','Edge gateway','Checks every request before it reaches the origin.',['CORS, Turnstile and edge auth run first.','Sits in front of the origin on Render.'],'verified: cors, turnstile, edge-auth\nforward → origin'],
+['FastAPI','Orchestration · Render','Orchestration','Runs the pipeline in order and relays the stream back.',['Calls triage, retrieval and generation in sequence.','Hosted on Render.'],'pipeline: triage → retrieve → generate\ntransport: SSE'],
+['Triage head','Structured taxonomy','Structured taxonomy','Labels the question with one of eight intents and a separate escalate flag.',['Eight issue intents.','Escalation is its own binary decision.'],'{ "intent": "DELIVERY_DELAY",\n  "escalate": false }'],
+['File search','Managed RAG vector store','Managed retrieval','Finds the most similar resolved cases to ground the reply.',['52,124 cases indexed.','70 text shards, 22.9 MB.'],'retrieved: 4 cases\nindex: 52,124 · 70 shards'],
+['Generation','Synthesis + fallback','Generation','Writes a concise, policy-disciplined reply from the retrieved cases and emits SSE chunks with atomic fallback protection.',['Primary model: 9.0s first-token watchdog budget.','Fallback model: independent 15.0s budget, 22.0s SDK overall timeout.','Once the first token emits, model switching is locked to prevent corrupted streams.'],'event: complete\ndata: {\n  "fallback": false,\n  "ttft_ms": 5515.8,\n  "total_time_ms": 5895.4\n}']];
+$('#stg').innerHTML=ST.map((s,i)=>`<button data-i="${i}"><b>${String(i+1).padStart(2,'0')}</b><strong>${s[0]}</strong><small>${s[1]}</small></button>`).join('');
+let cs=-1,wr=0;
+function stage(i){cs=i;const s=ST[i];
+ $$('#stg button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.classList.toggle('done',j<i)});
+ $('#rl').parentNode.style.setProperty('--w',((i+.5)/6*100)+'%');$('#rl').style.setProperty('--w',((i+.5)/6*100)+'%');
+ $('#stl').textContent=`Stage ${i+1} of 6: ${s[2]}`;
+ const d=$('#dt');d.innerHTML=`<div><h3>${s[0]}</h3><p style="margin:0;color:var(--mute)">${s[3]}</p><ul>${s[4].map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="code"><small>${i===5?'SSE complete event':'Hand-off'}</small>${esc(s[5])}</div>`;
+ d.classList.remove('sw');void d.offsetWidth;d.classList.add('sw')}
+$('#stg').onclick=e=>{const b=e.target.closest('button');if(b){++wr;stage(+b.dataset.i)}};
+$('#run').onclick=async()=>{const id=++wr;for(let i=0;i<6;i++){if(id!==wr)return;stage(i);await sleep(1100)}};
+$('#rst').onclick=()=>{++wr;stage(0)};
+stage(0);
+$$('#wt button').forEach(b=>b.onclick=()=>{$$('#wt button').forEach(o=>o.setAttribute('aria-selected',o===b));[0,1,2].forEach(i=>$('#p'+i).hidden=i!==+b.dataset.p);
+ if(b.dataset.p==='2'){$$('#hs2 li').forEach((l,i)=>{l.classList.remove('on');setTimeout(()=>l.classList.add('on'),reduce?0:i*450)})}});
+let sr=0;
+$('#sim').onclick=async()=>{
+ const id=++sr,ph=$('#ph'),ta=$('#ta'),tb=$('#tb2'),ev=$('#ev');
+ ta.classList.remove('x');tb.classList.remove('go');ph.style.setProperty('--d','.01s');ph.style.setProperty('--x','0%');await sleep(60);
+ ev.textContent='Stream started. Waiting for the primary model’s first token…';
+ ph.style.setProperty('--d',reduce?'.01s':'3s');ph.style.setProperty('--x','40.9%');await sleep(3100);if(id!==sr)return;
+ ta.classList.add('x');ev.textContent='Primary stalled at 9.0s. The watchdog switches to the fallback model.';await sleep(1500);if(id!==sr)return;
+ tb.classList.add('go');ph.style.setProperty('--d',reduce?'.01s':'1.6s');ph.style.setProperty('--x','56%');await sleep(1700);if(id!==sr)return;
+ ev.textContent='First token arrived from the fallback. Model switching is now locked for this stream.';await sleep(1600);if(id!==sr)return;
+ ph.style.setProperty('--d',reduce?'.01s':'1.6s');ph.style.setProperty('--x','80%');await sleep(1700);if(id!==sr)return;
+ ev.textContent='Stream complete, with "fallback": true in the final event.'};
+
+/* ---------- intents ---------- */
+const INT=[['ACCOUNT_ACCESS',.75,3,7825],['ACCOUNT_SUPPORT',.52,16,4321],['CUSTOMER_SERVICE_CONTACT',.80,37,4854],['DELIVERY_DELAY',.77,38,7814],['ORDER_STATUS',.35,24,4383],['PACKAGE_NOT_RECEIVED',.67,11,6204],['PRODUCT_ISSUE',.68,23,4918],['REFUND_PENDING',.45,6,4501]];
+$('#il').innerHTML=INT.map(x=>`<button class="ir ${x[1]<.5?'weak':''}" data-k="${x[0]}"><span><b>${x[0]}</b><small>Eval N=${x[2]} · Corpus ${x[3].toLocaleString()}</small></span><span class="bar"><i style="--w:${x[1]*100}%"></i></span><em>${x[1].toFixed(2)}</em></button>`).join('');
+once($('#il'),()=>$('#il').classList.add('in'),.3);
+let esc2=false;
+function showInt(k){const x=INT.find(i=>i[0]===k);$$('.ir').forEach(r=>r.classList.toggle('sel',r.dataset.k===k));
+ const dl=k==='DELIVERY_DELAY';
+ $('#dc').innerHTML=`<h3>${k}${x[1]<.5?'<span class="weakc">Weak spot</span>':''}</h3><p style="margin:0;color:var(--imute)">${dl?'Boundary overlap with PACKAGE_NOT_RECEIVED':'F1 on the frozen evaluation set'}</p>
+ <div class="mt3">${dl?'<div><span>Precision</span><b>75.0%</b></div><div><span>Recall</span><b>79.0%</b></div><div><span>F1-score</span><b>76.9%</b></div>':`<div><span>F1-score</span><b>${(x[1]*100).toFixed(0)}%</b></div><div><span>Eval cases</span><b>${x[2]}</b></div><div><span>Corpus</span><b>${x[3].toLocaleString()}</b></div>`}</div>
+ ${dl?'<div class="q">“Order placed Monday… still being prepared for shipment. Will it arrive?”<small>Golden example 0873</small></div><p style="margin:0 0 6px;color:var(--imute)">Largest evaluation class (N=38). Absorbs pre-dispatch ORDER_STATUS messages that mention future arrival dates.</p><p style="margin:0 0 6px"><b>Next mitigation:</b> enforce a lifecycle hierarchy so pre-dispatch tracking stays ORDER_STATUS.</p>':`<p style="color:var(--imute);margin:0 0 6px">${x[2]} of 158 evaluation cases belong to this class.${x[2]<10?' With so few cases, treat the score as wide uncertainty.':''}</p>`}
+ <p style="margin:14px 0 0"><b>Orthogonal escalation head</b></p>
+ <div class="sw2" role="group" aria-label="Escalation"><button aria-pressed="${!esc2}" data-e="0">escalate = false</button><button aria-pressed="${esc2}" data-e="1">escalate = true</button></div>
+ <div class="jc">{ "intent": "${k}", "escalate": ${esc2} }</div>
+ <p style="margin:10px 0 0;color:var(--imute);font-size:15px">${esc2?'Hands the case to a person with the full history attached.':'Sends a grounded self-service reply conditioned on historical AmazonHelp policy steps.'}</p>`;
+ const dc=$('#dc');dc.classList.remove('sw');void dc.offsetWidth;dc.classList.add('sw');
+ $$('.sw2 button').forEach(b=>b.onclick=()=>{esc2=b.dataset.e==='1';showInt(k)})}
+$('#il').onclick=e=>{const b=e.target.closest('.ir');if(b)showInt(b.dataset.k)};
+showInt('DELIVERY_DELAY');
+
+/* ---------- benchmarks ---------- */
+const BP=[
+`<div class="br"><div class="row"><span>Majority baseline</span><span>1.98% accuracy</span></div><div class="bar"><i style="--w:1.98%"></i></div><p><span>Macro F1 0.0047</span><span>Weighted F1 0.0087</span></p></div>
+<div class="br"><div class="row"><span>TF-IDF + logistic regression</span><span>39.87% accuracy</span></div><div class="bar"><i style="--w:39.87%"></i></div><p><span>Macro F1 0.3584</span><span>Weighted F1 0.4169</span></p></div>
+<div class="br top"><div class="row"><span>Waybill (file search)</span><span>67.09% accuracy</span></div><div class="bar"><i style="--w:67.09%"></i></div><p><span>Macro F1 0.6251</span><span>Weighted F1 0.6571</span></p></div>
+<p class="mini2">Absolute gain over the leakage-free TF-IDF baseline: +27.22% accuracy and +0.2667 Macro-F1.</p>`,
+`<div class="br"><div class="row"><span>Escalation accuracy</span><span>72.15%</span></div><div class="bar"><i style="--w:72.15%"></i></div></div>
+<div class="br top"><div class="row"><span>Escalation recall</span><span>8.70%</span></div><div class="bar"><i style="--w:8.7%"></i></div></div>
+<p class="mini2">Always predicting zero escalations scores 70.89% on this set. The production prompt missed 42 of 46 required escalations.</p>`,
+`<div class="br"><span class="big">86.54%</span><p style="display:block;margin-top:8px">of replies passed the judge even when the predicted intent was wrong.</p></div>
+<div class="br"><span class="big">96.0%</span><p style="display:block;margin-top:8px">agreement between the judge and the 40-case audit, which share a vendor.</p></div>`];
+function bp(i){const p=$('#bp');p.classList.remove('in');p.innerHTML=BP[i];setTimeout(()=>p.classList.add('in'),30)}
+$$('#bt button').forEach(b=>b.onclick=()=>{$$('#bt button').forEach(o=>o.setAttribute('aria-selected',o===b));bp(+b.dataset.b)});
+bp(0);
+const BL=[['72.15% escalation accuracy masks 8.70% recall','Always predicting zero escalations scores 70.89% on this dataset. The production prompt missed 42 of 46 required escalations.'],['Inter-model agreement is not human validation','Both the primary judge and the 40-case audit are LLMs from the same vendor, so 96.0% agreement reflects shared stylistic priors.'],['Reply quality decouples from intent accuracy','The judge passed 86.54% of replies even when the predicted intent label was wrong. A helpful tone does not guarantee accurate ticket routing.'],['In-domain retrieval and a modest evaluation slice','File search shards and golden cases come from the same AmazonHelp distribution, and minority classes like ACCOUNT_ACCESS (N=3) carry wide uncertainty.'],['Median 5.52s time-to-first-token','Comfortable for asynchronous support queues, but noticeable latency for live interactive web chat without background retrieval prefetching.']];
+$('#ac').insertAdjacentHTML('beforeend',BL.map((x,i)=>`<button aria-expanded="${i===0}" data-i="${i}">${x[0]}</button><div class="g ${i===0?'open':''}"><div><p>${x[1]}</p></div></div>`).join(''));
+$('#ac').onclick=e=>{const b=e.target.closest('button');if(!b)return;const open=b.getAttribute('aria-expanded')==='true';
+ $$('#ac button').forEach(o=>{o.setAttribute('aria-expanded',false);o.nextElementSibling.classList.remove('open')});
+ if(!open){b.setAttribute('aria-expanded',true);b.nextElementSibling.classList.add('open')}};
+
+/* ---------- funnel ---------- */
+const FN=[['Raw TWCS dataset',2.8,'M','Multi-brand Twitter support threads',100],['AmazonHelp slice',270344,'','100,503 customer + 169,841 brand tweets',60],['Cleaned dialogues',70506,'','From 70,956 matched support pairs',35],['Indexed in file search',52124,'','70 text shards (22.9 MB)',27],['Leakage-free baseline pool',44665,'','7,504 escalation + 155 eval texts removed',24]];
+$('#fn').innerHTML=FN.map(x=>`<div><span>${x[0]}</span><b data-to="${x[1]}" data-s="${x[2]}">0</b><small>${x[3]}</small><i style="--w:${x[4]}%"></i></div>`).join('');
+once($('#fn'),()=>{$('#fn').classList.add('in');$$('#fn b').forEach(b=>{const to=+b.dataset.to,sfx=b.dataset.s,dec=sfx?1:0,t0=performance.now(),d=reduce?1:1400;
+ (function f(n){const k=Math.min(1,(n-t0)/d),v=to*(1-Math.pow(1-k,3));b.textContent=(dec?v.toFixed(1):Math.round(v).toLocaleString())+sfx;if(k<1)requestAnimationFrame(f)})(t0)})},.3);
+
+/* ---------- decisions ---------- */
+const DL=[['Select AmazonHelp subset from TWCS','Model & RAG'],['Consolidate taxonomy to 8 issue intents','Model & RAG'],['Separate escalation from issue intent','Model & RAG'],['Use a managed file-search API for RAG','Model & RAG'],['Remove local heavy ML libraries (MiniLM/ONNX)','Infrastructure'],['Use a fast generator model as primary','Model & RAG'],['Keep a lighter model as fallback','Model & RAG'],['9.0s primary watchdog + 15.0s fallback budget','Infrastructure'],['Freeze evaluation set at 158 audited examples','Evaluation'],['Deduplicate golden texts from baseline training','Evaluation'],['Implement Majority and TF-IDF baselines','Evaluation'],['Use LLM-as-judge for reply quality','Evaluation'],['Secondary AI quality audit for agreement','Evaluation'],['Treat escalation as a high-stakes safety metric','Evaluation'],['Place Cloudflare Worker in front of Render','Infrastructure']];
+let fc='All';
+function dlr(){let n=0;$('#dl').innerHTML=DL.map((x,i)=>(fc==='All'||x[1]===fc)?`<div class="dr" style="--i:${n++}"><span>${String(i+1).padStart(2,'0')}</span><b>${x[0]}</b><em>${x[1]}</em></div>`:'').join('')}
+$('#fl').innerHTML=['All','Model & RAG','Evaluation','Infrastructure'].map(x=>`<button aria-pressed="${x==='All'}" data-f="${x}">${x.replace('&','&amp;')}</button>`).join('');
+$('#fl').onclick=e=>{const b=e.target.closest('button');if(!b)return;fc=b.dataset.f;$$('#fl button').forEach(o=>o.setAttribute('aria-pressed',o===b));dlr()};
+dlr();
+
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 """
-Generates failure analysis artifacts for Hiver support evaluation:
+Generates failure analysis artifacts for Amazon Support evaluation:
 1. evaluation/results/analysis/confusion_pairs.csv
 2. evaluation/results/analysis/escalation_error_analysis.csv
 3. evaluation/results/analysis/failure_analysis.json

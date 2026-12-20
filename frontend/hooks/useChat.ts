@@ -55,7 +55,7 @@ export function useChat() {
     {
       id: 'init-msg-1',
       sender: 'agent',
-      text: 'Hello! I am your Amazon Support Assistant. How can I assist you with your order, delivery, return, or account today?',
+      text: 'Hello, I’m Waybill. How can I assist you with your order, delivery, return, or account today?',
       timestamp: 'Just now',
     },
   ]);
@@ -107,7 +107,7 @@ export function useChat() {
       {
         id: 'init-msg-1',
         sender: 'agent',
-        text: 'Hello! I am your Amazon Support Assistant. How can I assist you with your order, delivery, return, or account today?',
+        text: 'Hello, I’m Waybill. How can I assist you with your order, delivery, return, or account today?',
         timestamp: 'Just now',
       },
     ]);

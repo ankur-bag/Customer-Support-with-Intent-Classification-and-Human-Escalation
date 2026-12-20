@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Hiver AI Support — Amazon Customer Support Assistant",
-  description: "Product-first customer support AI assistant powered by Hiver intelligence.",
+  title: "Waybill: support triage with a paper trail",
+  description:
+    "Grounded AmazonHelp customer support triage and RAG assistant powered by Gemini 3.6 Flash, Gemini File Search, and real-time SSE streaming.",
 };
 
 export default function RootLayout({
@@ -12,16 +13,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full dark">
+    <html lang="en" className="h-full">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-full flex flex-col bg-[#171615] text-[#D6D5D4] antialiased selection:bg-amber-500/20 selection:text-amber-200">
+      <body>
         {children}
       </body>
     </html>
